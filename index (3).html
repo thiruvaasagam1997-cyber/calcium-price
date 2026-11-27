@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1f5f4a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Calcium Salt Price Calculator</title>
+<style>
+  :root{--bg:#f6f5f1;--card:#fff;--ink:#1c1b18;--mute:#6b685f;--line:#e3e0d6;--acc:#1f5f4a;--acc2:#e8f1ed;--warn:#9a5b00}
+  @media (prefers-color-scheme:dark){:root{--bg:#141412;--card:#1e1e1b;--ink:#f0eee6;--mute:#a09d92;--line:#33322d;--acc:#6fcaa6;--acc2:#1f2d27;--warn:#e0a84a}}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{-webkit-text-size-adjust:100%}
+  input,select,button{font-size:16px;min-height:44px}
+  @media (max-width:380px){.big .v{font-size:26px}input{width:110px}}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:20px 14px 40px}
+  .wrap{max-width:560px;margin:0 auto}
+  h1{font-size:20px;margin:0 0 2px}
+  .sub{color:var(--mute);font-size:13px;margin-bottom:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+  .card h2{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:0 0 12px;font-weight:600}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+  .row label{flex:1;font-size:14px}
+  .row small{display:block;color:var(--mute);font-size:12px}
+  input,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:130px;text-align:right}
+  select{width:auto;text-align:left}
+  input:focus,select:focus{outline:2px solid var(--acc);outline-offset:1px}
+  input[readonly]{opacity:.75}
+  table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+  td{padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+  td:last-child{text-align:right}
+  tr:last-child td{border-bottom:0}
+  tr.total td{font-weight:700;border-top:2px solid var(--ink);padding-top:10px}
+  .big{background:var(--acc2);border-color:transparent;text-align:center}
+  .big .l{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+  .big .v{font-size:34px;font-weight:700;color:var(--acc);font-variant-numeric:tabular-nums}
+  .big .u{font-size:13px;color:var(--mute)}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .note{font-size:12px;color:var(--mute)}
+  .note b{color:var(--warn)}
+  button{font:inherit;font-weight:600;background:var(--acc);color:var(--bg);border:0;border-radius:10px;padding:10px 14px;width:100%;cursor:pointer}
+  button.ghost{background:transparent;color:var(--acc);border:1px solid var(--acc);margin-top:8px}
+  pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;font-size:13px;margin:0 0 10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Calcium Salt Price Calculator</h1>
+  <div class="sub">Ex-Work (Loose Stuff) · Westport · MYR &amp; USD per tonne</div>
+
+  <div class="card">
+    <h2>Inputs</h2>
+    <div class="row">
+      <label>PFAD price<small>RM / tonne</small></label>
+      <input id="pfad" type="number" step="any" value="3900" inputmode="decimal">
+    </div>
+    <div class="row">
+      <label>Raw material mode</label>
+      <select id="mode">
+        <option value="factor">PFAD × factor</option>
+        <option value="manual">Enter manually</option>
+      </select>
+    </div>
+    <div class="row" id="factorRow">
+      <label>PFAD factor<small>3,315 ÷ 3,900 = 0.85</small></label>
+      <input id="factor" type="number" step="any" value="0.85" inputmode="decimal">
+    </div>
+    <div class="row">
+      <label>Raw material<small>RM / tonne</small></label>
+      <input id="raw" type="number" step="any" value="3315" inputmode="decimal" readonly>
+    </div>
+    <div class="row">
+      <label>Calcium oxide<small>RM / tonne</small></label>
+      <input id="cao" type="number" step="any" value="200" inputmode="decimal">
+    </div>
+    <div class="row">
+      <label>Operating cost<small>RM / tonne</small></label>
+      <input id="opex" type="number" step="any" value="600" inputmode="decimal">
+    </div>
+    <div class="row">
+      <label>Forex<small>MYR per USD</small></label>
+      <input id="fx" type="number" step="any" value="4.241" inputmode="decimal">
+    </div>
+    <div class="row">
+      <label>Valid till</label>
+      <input id="valid" type="text" value="18.07.2025 @ 5PM" style="text-align:left">
+    </div>
+  </div>
+
+  <div class="two">
+    <div class="card big"><div class="l">Selling price</div><div class="v" id="myr">–</div><div class="u">RM / tonne</div></div>
+    <div class="card big"><div class="l">Selling price</div><div class="v" id="usd">–</div><div class="u">US$ / tonne</div></div>
+  </div>
+
+  <div class="card">
+    <h2>Breakdown</h2>
+    <table>
+      <tr><td>Raw material</td><td id="tRaw"></td></tr>
+      <tr><td>+ Calcium oxide</td><td id="tCao"></td></tr>
+      <tr><td>+ Operating cost</td><td id="tOpex"></td></tr>
+      <tr class="total"><td>Selling price (RM)</td><td id="tTot"></td></tr>
+      <tr><td>÷ Forex</td><td id="tFx"></td></tr>
+      <tr class="total"><td>Selling price (US$)</td><td id="tUsd"></td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>Quote text</h2>
+    <pre id="quote"></pre>
+    <button id="copy">Copy quote</button>
+    <button class="ghost" id="reset">Reset to 18.07.2025 values</button>
+  </div>
+
+  <p class="note"><b>Note:</b> the 0.85 PFAD factor is inferred from the sheet (3,900 × 0.85 = 3,315). Switch to manual mode if raw material is set another way.</p>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const num = id => parseFloat($(id).value) || 0;
+const f = (n,d=2) => n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const defaults = {pfad:'3900',factor:'0.85',raw:'3315',cao:'200',opex:'600',fx:'4.241',valid:'18.07.2025 @ 5PM',mode:'factor'};
+
+function calc(){
+  const manual = $('mode').value === 'manual';
+  $('raw').readOnly = !manual;
+  $('factorRow').style.display = manual ? 'none' : 'flex';
+  if(!manual) $('raw').value = +(num('pfad')*num('factor')).toFixed(4);
+  const raw=num('raw'), cao=num('cao'), opex=num('opex'), fx=num('fx');
+  const myr = raw+cao+opex;
+  const usd = fx>0 ? myr/fx : 0;
+  $('myr').textContent = f(myr); $('usd').textContent = f(usd);
+  $('tRaw').textContent = f(raw); $('tCao').textContent = f(cao); $('tOpex').textContent = f(opex);
+  $('tTot').textContent = f(myr); $('tFx').textContent = f(fx,3); $('tUsd').textContent = f(usd);
+  $('quote').textContent =
+`FEEDFAT SDN BHD
+Current Calcium Salt Selling Price
+Raw Material: ${f(raw)}
+Calcium Oxide: ${f(cao)}
+Operating Cost: ${f(opex)}
+Selling Price - Ex.Work (Loose Stuff) - Westport: RM ${f(myr)}
+Forex: ${f(fx,3)}
+Selling Price - Ex.Work (Loose Stuff) - Westport: US$ ${f(usd)}
+Valid till ${$('valid').value}
+PFAD Price: ${f(num('pfad'))}`;
+}
+['pfad','mode','factor','raw','cao','opex','fx','valid'].forEach(id=>$(id).addEventListener('input',calc));
+$('copy').onclick = async () => {
+  try{ await navigator.clipboard.writeText($('quote').textContent); $('copy').textContent='Copied ✓'; }
+  catch(e){ $('copy').textContent='Select the text above to copy'; }
+  setTimeout(()=>$('copy').textContent='Copy quote',1800);
+};
+$('reset').onclick = () => { Object.keys(defaults).forEach(k=>$(k).value=defaults[k]); calc(); };
+calc();
+</script>
+</body>
+</html>
